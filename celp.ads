@@ -12,12 +12,13 @@ package CELP is
    type LPC_Coeffs is array (1 .. LPC_Order) of Float;
 
    -- CELP Variants mentioned in Wikipedia
+   -- Note: 'Standard' renamed to 'Standard_CELP' to avoid conflict with Ada's root Standard package.
    type CELP_Variant is 
-     (Standard,  -- Basic Codebook (Gaussian noise)
-      ACELP,     -- Algebraic CELP (Sparse, interleaved pulses)
-      VSELP,     -- Vector Sum Excited Linear Prediction (Basis vectors)
-      LD_CELP,   -- Low-Delay CELP (Backward-adaptive predictor, short vectors)
-      PSI_CELP); -- Pitch Synchronous Innovation CELP
+     (Standard_CELP, -- Basic Codebook (Gaussian noise)
+      ACELP,         -- Algebraic CELP (Sparse, interleaved pulses)
+      VSELP,         -- Vector Sum Excited Linear Prediction (Basis vectors)
+      LD_CELP,       -- Low-Delay CELP (Backward-adaptive predictor, short vectors)
+      PSI_CELP);     -- Pitch Synchronous Innovation CELP
 
    -- Custom Exceptions
    CELP_Configuration_Error : exception;
@@ -38,7 +39,7 @@ package CELP is
    procedure Encode (
       Input  : in  Signal_Frame; 
       Params : out Encoded_Parameters; 
-      Variant: in  CELP_Variant := Standard
+      Variant: in  CELP_Variant := Standard_CELP
    );
 
    -- Decodes parameters back into a synthesized speech frame
