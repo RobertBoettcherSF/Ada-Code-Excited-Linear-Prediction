@@ -57,7 +57,7 @@ package body CELP is
       end if;
 
       case Variant is
-         when Standard =>
+         when Standard_CELP =>
             -- Gaussian random noise based on index seed
             Float_Random.Reset (Seed, Integer(Index));
             for I in Frame_Index loop
@@ -99,7 +99,7 @@ package body CELP is
    ------------------------------------------------------------------
    -- Main Encoder (Analysis-by-Synthesis Loop)
    ------------------------------------------------------------------
-   procedure Encode (Input : in Signal_Frame; Params : out Encoded_Parameters; Variant : in CELP_Variant := Standard) is
+   procedure Encode (Input : in Signal_Frame; Params : out Encoded_Parameters; Variant : in CELP_Variant := Standard_CELP) is
       Best_MSE    : Float := Float'Last;
       Current_MSE : Float;
       Synth       : Signal_Frame;
@@ -166,8 +166,6 @@ package body CELP is
       Fixed_Excit := Generate_Fixed_Codebook (Params.Fixed_Index, Params.Variant);
       
       -- 2. Generate total excitation (Adaptive + Fixed)
-      -- In a full implementation, adaptive excitation uses past memory.
-      -- Here we scale the fixed excitation to represent the total excitation.
       for I in Frame_Index loop
          Total_Excit (I) := (Fixed_Excit (I) * Params.Fixed_Gain);
       end loop;
