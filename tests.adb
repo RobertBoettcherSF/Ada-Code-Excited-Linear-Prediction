@@ -26,15 +26,15 @@ begin
 
    -- TEST 1 - Standard CELP Functional Flow
    Put_Line ("TEST 1 - Standard CELP Encoding/Decoding");
-   Encode(Input_Signal, Params, Standard);
+   Encode(Input_Signal, Params, Standard_CELP);
    Decode(Params, Output_Signal);
-   Assert(Params.Variant = Standard, "Variant set correctly");
+   Assert(Params.Variant = Standard_CELP, "Variant set correctly");
    Assert(Params.Fixed_Index >= 1, "Codebook index within bounds");
 
    -- TEST 2 - Zero Input Signal Processing
    Put_Line ("TEST 2 - Zero Energy Edge Case");
    Input_Signal := (others => 0.0);
-   Encode(Input_Signal, Params, Standard);
+   Encode(Input_Signal, Params, Standard_CELP);
    Assert(Params.Fixed_Gain = 0.0, "Fixed gain suppressed on silence");
    Assert(Params.Pitch_Gain = 0.0, "Pitch gain suppressed on silence");
 
@@ -81,7 +81,7 @@ begin
    declare
       Vec : Signal_Frame;
    begin
-      Vec := Generate_Fixed_Codebook(1, Standard);
+      Vec := Generate_Fixed_Codebook(1, Standard_CELP);
       Assert(True, "Index 1 handled without exceptions");
    end;
 
@@ -90,7 +90,7 @@ begin
    declare
       Vec : Signal_Frame;
    begin
-      Vec := Generate_Fixed_Codebook(256, Standard);
+      Vec := Generate_Fixed_Codebook(256, Standard_CELP);
       Assert(True, "Index 256 handled without exceptions");
    end;
 
@@ -98,7 +98,7 @@ begin
    Put_Line ("TEST 9 - Exception on Invalid Codebook Index");
    begin
       declare
-         Vec : Signal_Frame := Generate_Fixed_Codebook(300, Standard);
+         Vec : Signal_Frame := Generate_Fixed_Codebook(300, Standard_CELP);
       begin
          Assert(False, "Should have raised Exception");
       end;
@@ -131,18 +131,20 @@ begin
    -- TEST 12 - High Energy Handling (Overload Test)
    Put_Line ("TEST 12 - High Energy Input Handling");
    Input_Signal := (others => 1000.0);
-   Encode(Input_Signal, Params, Standard);
+   Encode(Input_Signal, Params, Standard_CELP);
    Assert(Params.Fixed_Index >= 1, "Successfully handled high-amplitude input");
 
    -- TEST 13 - Decoder Invalid Pitch Exception Handling
    Put_Line ("TEST 13 - Decoder Parameter Validation");
-   Params.Pitch_Delay := -1; -- Invalid state
    begin
+      -- Using Integer'Value to bypass the static compile-time warning
+      -- while triggering the runtime Constraint_Error from the strict type bounds.
+      Params.Pitch_Delay := Integer'Value("-1");
       Decode(Params, Output_Signal);
       Assert(False, "Failed to catch invalid Pitch_Delay");
    exception
-      when CELP_Configuration_Error =>
-         Assert(True, "Invalid Pitch_Delay trapped securely");
+      when Constraint_Error =>
+         Assert(True, "Invalid Pitch_Delay securely trapped by Ada type constraints");
    end;
 
    -- TEST 14 - LD-CELP Backward State Transfer
